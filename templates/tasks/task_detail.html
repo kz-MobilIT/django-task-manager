@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>ダッシュボード</h1>
+
+  <p>
+  <a href="{% url 'tasks:task_edit' task.pk %}">編集</a>
+  |
+  <a href="{% url 'tasks:task_delete' task.pk %}">削除</a>
+  |
+  <a href="{% url 'tasks:task_list' %}">一覧に戻る</a>
+</p>
+
+  <p>
+    合計: {{ total_count }} |
+    未着手: {{ todo_count }} |
+    進行中: {{ doing_count }} |
+    完了: {{ done_count }}
+  </p>
+
+  <h2>期限が近い（{{ today }} 〜 {{ soon }}）</h2>
+
+  {% if due_soon_tasks %}
+    <ul>
+      {% for task in due_soon_tasks %}
+        <li>
+          <a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a>
+          （期限: {{ task.due_date }} / 状態: {{ task.get_status_display }}）
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>期限が近いタスクはありません。</p>
+  {% endif %}
+
+  <p><a href="{% url 'tasks:task_list' %}">タスク一覧へ</a></p>
+{% endblock %}

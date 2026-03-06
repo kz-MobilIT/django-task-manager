@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .overdue,
+    .overdue a {color: red; font-weight: bold; }
+    .due-soon, 
+    .due-soon a { color: orange; font-weight: bold; }
+</style>
+
+  <h1>ダッシュボード</h1>
+
+  <p>
+    <div class="row mb-4">
+
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="text-muted">合計</h6>
+        <h3>{{ total_count }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card text-center border-secondary">
+      <div class="card-body">
+        <h6 class="text-muted">未着手</h6>
+        <h3>{{ todo_count }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card text-center border-warning">
+      <div class="card-body">
+        <h6 class="text-muted">進行中</h6>
+        <h3>{{ doing_count }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card text-center border-success">
+      <div class="card-body">
+        <h6 class="text-muted">完了</h6>
+        <h3>{{ done_count }}</h3>
+      </div>
+    </div>
+  </div>
+
+</div>
+    
+  </p>
+
+  <p>
+    期限切れ: <span classs="overdue">{{ overdue_count }}</span> |
+    期限が近い: <span class="due-soon">{{ due_soon_count }}</span>
+  </p>
+  
+<h2>最近更新したタスク（未完了・最新10件）</h2>
+
+{% if recent_tasks %}
+  <ul>
+    {% for task in recent_tasks %}
+      <il 
+      class="
+      {% if task.due_date and task.status != 'done' and task.due_date < today %}overdue
+      {% elif task.due_date and task.status != 'done' and task.due_date <= soon %}due-soon
+      {% endif %}
+      "
+      >
+        <a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a>
+        （更新: {{ task.updated_at|date:"Y-m-d H:1"  }} / 状態: {{ task.get_status_display }}）
+        {% if task.due_date %}
+          / 期限: {{ task.due_date }}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>タスクがまだありません。</p>
+{% endif %}
+
+  <h2>期限切れ ({{ today }})</h2>
+
+  {% if overdue_tasks %}
+    <ul>
+      {% for task in overdue_tasks %}
+        <li class="overdue">
+          <a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a>
+          （期限: {{ task.due_date }} / 状態: {{ task.get_status_display }}）
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>期限が近いタスクはありません。</p>
+  {% endif %}
+
+  <p><a href="{% url 'tasks:task_list' %}">タスク一覧へ</a></p>
+{% endblock %}

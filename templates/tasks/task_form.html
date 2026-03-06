@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if task %}タスク編集{% else %}タスク作成{% endif %}
+{% endblock %}
+
+{% block content %}
+<h1>{% if task %}タスク編集{% else %}タスク作成{% endif %}</h1>
+
+<p>
+  <a href="{% url 'tasks:task_list' %}">← 一覧へ</a>
+</p>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">
+    {% if task %}更新{% else %}作成{% endif %}
+  </button>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}
+タスク削除確認
+{% endblock %}
+
+{% block content %}
+<h1>タスク削除（確認）</h1>
+
+<p>このタスクを削除します。よろしいですか？</p>
+
+<ul>
+  <li>ID: {{ task.id }}</li>
+  <li>タイトル: {{ task.title }}</li>
+  <li>状態: {{ task.status }}</li>
+</ul>
+
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">削除する</button>
+</form>
+
+<p>
+  <a href="{% url 'tasks:task_detail' task.id %}">← 詳細に戻る</a> /
+  <a href="{% url 'tasks:task_list' %}">一覧へ</a>
+</p>
+{% endblock %}
